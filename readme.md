@@ -16,7 +16,9 @@ Este proyecto implementa un Modelo Basado en Agentes (ABM) para simular el compo
 1. Compilar el código:
    ```bash
    gcc main.c grid.c traffic_lights.c agents.c visual.c -o traffic_sim -fopenmp
+   ```
 2. Ejecutar el código:
    ```bash
    ./traffic_sim 3000 grid_large.txt 100
+   ```
 Donde el primer parámetro corresponde al # de Vehículos, el segundo al archivo plano del mapa y el tercero al número de iteracciones
