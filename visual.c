@@ -1,78 +1,46 @@
 #include <stdio.h>
+#include "agents.h"
 #include <unistd.h>
 
-#include "grid.h"
-#include "agents.h"
+/* 🔥 DEFINIR ANTES DE USAR */
+static char vehicle_char(Direction d) {
+    if (d == UP) return '^';
+    if (d == DOWN) return 'v';
+    if (d == LEFT) return '<';
+    return '>';
+}
 
 void render_simulation(char grid[MAX_ROWS][MAX_COLS],
                        int rows, int cols,
-                       Vehicle *vehicles, int count)
-{
-    char buffer[MAX_ROWS][MAX_COLS];
+                       Vehicle *vehicles, int count) {
 
-    /* 1️⃣ Copiar grid base */
-    for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols; c++) {
-            buffer[r][c] = grid[r][c];
-        }
-    }
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
 
-    /* 2️⃣ Dibujar vehículos en buffer */
-    for (int i = 0; i < count; i++) {
+            int printed = 0;
 
-        char symbol;
+            for (int k = 0; k < count; k++) {
+                if (vehicles[k].row == i && vehicles[k].col == j) {
 
-        switch (vehicles[i].dir) {
-            case UP:    symbol = '^'; break;
-            case DOWN:  symbol = 'v'; break;
-            case LEFT:  symbol = '<'; break;
-            case RIGHT: symbol = '>'; break;
-            default:    symbol = '?';
-        }
+                    char symbol = vehicle_char(vehicles[k].dir);
 
-        buffer[vehicles[i].row][vehicles[i].col] = symbol;
-    }
+                    if (vehicles[k].stopped)
+                        printf("\033[31m%c\033[0m", symbol);
+                    else
+                        printf("\033[32m%c\033[0m", symbol);
 
-    /* 3️⃣ Limpiar pantalla */
-    printf("\033[H\033[J");
-
-    /* 4️⃣ Imprimir con colores */
-    for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols; c++) {
-
-            char ch = buffer[r][c];
-            int vehicle_index = -1;
-
-            /* Buscar si hay vehículo en esa posición */
-            for (int i = 0; i < count; i++) {
-                if (vehicles[i].row == r &&
-                    vehicles[i].col == c) {
-                    vehicle_index = i;
+                    printed = 1;
                     break;
                 }
             }
 
-            if (vehicle_index != -1) {
-
-                if (vehicles[vehicle_index].crashed) {
-                    // 🔴 Vehículo estrellado → símbolo de dirección en rojo
-                    printf("\033[31m%c\033[0m", ch);
-                }
-                else if (vehicles[vehicle_index].stopped) {
-                    // 🟡 Vehículo detenido
-                    printf("\033[33m%c\033[0m", ch);
-                }
-                else {
-                    // 🟢 Vehículo en movimiento
-                    printf("\033[32m%c\033[0m", ch);
-                }
-            }
-            else {
-                printf("%c", ch);
+            if (!printed) {
+                putchar(grid[i][j]);
             }
         }
-        printf("\n");
+        putchar('\n');
     }
 
-    usleep(100000);  // 0.1 segundos
+    printf("\n");
+	usleep(500000);  // 0.1 segundos
 }

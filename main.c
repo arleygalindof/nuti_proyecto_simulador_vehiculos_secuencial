@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
         update_vehicles(vehicles, num_vehicles,
                         grid, lights, light_count,
                         rows, cols);
-        //render_simulation(grid, rows, cols, vehicles, num_vehicles);
+        //render_simulation(grid, rows, cols, vehicles, num_vehicles);//visualizador, no tenido en cuenta para mediciones
     }
 
     //clock_t end = clock();
